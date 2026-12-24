@@ -2,7 +2,7 @@
 
 A Herdr window with the usual spaces and agents sidebar, a painted office of agent statues above, and the live terminal below. The look is oil paint: near-black umber, ochre gold, pale bone.
 
-![Atelier](preview.png)
+The painted office screenshot is stored as `preview.png.b64` and restored by the installer.
 
 ## What you see
 

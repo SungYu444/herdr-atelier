@@ -2,7 +2,7 @@
 
 Oil-painted agent dashboard for [Herdr](https://herdr.dev). Each running agent sits at a desk as a painted statue. The live terminal stays underneath.
 
-![Atelier](preview.png)
+The painted office screenshot is stored as `preview.png.b64` and restored by the installer.
 
 ## Install
 
@@ -11,7 +11,7 @@ Herdr must already be installed and running.
 ```sh
 git clone https://github.com/SungYu444/herdr-atelier.git
 cd herdr-atelier
-./install.sh
+bash install.sh
 ```
 
 The installer copies the layout, theme, and dashboard mod into `~/.config/herdr-app` (or `$HERDR_APP_HOME`), checks the mod, and switches Herdr to the Atelier layout.
@@ -37,7 +37,7 @@ The mod does not use the network, `exec`, `hc`, or files outside its own folder.
 ## Uninstall
 
 ```sh
-./uninstall.sh
+bash uninstall.sh
 ```
 
 This removes the Atelier files and switches back to the `main` layout if Atelier is showing.
