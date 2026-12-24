@@ -10,22 +10,45 @@ if [[ ! -d "$HOME_DIR" ]]; then
   exit 1
 fi
 
-copy_file() {
+decode_b64() {
+  local src="$1"
+  local dest="$2"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(open(sys.argv[1],"rb").read()))' "$src" > "$dest"
+  elif base64 -d </dev/null >/dev/null 2>&1; then
+    base64 -d "$src" > "$dest"
+  else
+    base64 -D -i "$src" -o "$dest"
+  fi
+}
+
+materialize() {
   local src="$1"
   local dest="$2"
   mkdir -p "$(dirname "$dest")"
-  if [[ -e "$dest" ]] && ! cmp -s "$src" "$dest"; then
+  local tmp
+  tmp="$(mktemp)"
+  if [[ -f "$src" ]]; then
+    cp "$src" "$tmp"
+  elif [[ -f "$src.b64" ]]; then
+    decode_b64 "$src.b64" "$tmp"
+  else
+    echo "Missing $src or $src.b64" >&2
+    rm -f "$tmp"
+    exit 1
+  fi
+  if [[ -e "$dest" ]] && ! cmp -s "$tmp" "$dest"; then
     cp "$dest" "$dest.bak-$(date +%Y%m%d%H%M%S)"
   fi
-  cp "$src" "$dest"
+  mv "$tmp" "$dest"
 }
 
-copy_file "$ROOT/layouts/atelier.json" "$HOME_DIR/layouts/atelier.json"
-copy_file "$ROOT/themes/atelier.json" "$HOME_DIR/themes/atelier.json"
+materialize "$ROOT/layouts/atelier.json" "$HOME_DIR/layouts/atelier.json"
+materialize "$ROOT/themes/atelier.json" "$HOME_DIR/themes/atelier.json"
 
 mkdir -p "$HOME_DIR/mods/atelier"
 for file in main.js mod.json room.jpg preview.png statue-1.jpg statue-2.jpg statue-3.jpg statue-4.jpg statue-5.jpg statue-6.jpg statue-7.jpg statue-8.jpg; do
-  copy_file "$ROOT/mods/atelier/$file" "$HOME_DIR/mods/atelier/$file"
+  materialize "$ROOT/mods/atelier/$file" "$HOME_DIR/mods/atelier/$file"
 done
 
 if command -v herdr-app >/dev/null 2>&1; then
