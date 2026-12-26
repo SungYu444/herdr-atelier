@@ -114,7 +114,7 @@ export default class Atelier extends View {
     const list = agents();
     setAgentOrder(list.map((a) => a.address));
     const focus = focused();
-    const selected = focus?.agent ?? focus?.terminal ?? null;
+    const selected = list.find((agent) => agent.address === focus?.terminal)?.address ?? null;
     const height = Math.max(220, this.size.height);
     const chrome = 160;
     const cardH = Math.max(128, Math.min(220, height - chrome));
@@ -254,7 +254,7 @@ export default class Atelier extends View {
   }
 
   desk(agent, selected, cardW, cardH, t) {
-    const on = selected === agent.address || agent.focused;
+    const on = selected === agent.address;
     const action = actionOf(agent);
     const pulse = motion(action);
     const idle = action === "idle";
